@@ -11303,6 +11303,7 @@ __metadata:
   resolution: "react-native-seel-widget-example@workspace:example"
   dependencies:
     "@expo/metro-runtime": "npm:~6.1.2"
+    "@react-native-async-storage/async-storage": "npm:^2.2.0"
     "@react-navigation/native": "npm:^7.1.26"
     "@react-navigation/native-stack": "npm:^7.9.0"
     expo: "npm:~54.0.27"
