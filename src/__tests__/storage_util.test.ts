@@ -12,7 +12,7 @@ beforeEach(async () => {
 });
 
 describe('opt-in persistence', () => {
-  it('returns null-ish false for a never-written value', async () => {
+  it('reads a never-written value as false', async () => {
     expect(await readOptedIn()).toBe(false);
   });
 

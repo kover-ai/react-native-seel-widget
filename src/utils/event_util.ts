@@ -5,10 +5,7 @@ import { SeelWidgetSDK } from '../core/SeelWidgetSDK';
 import { createEvent } from './http_util';
 import { logger } from './logger';
 
-/**
- * Reports an opt-in/out toggle to /v1/ecommerce/events. Never throws: analytics
- * must not break checkout, and the host can switch it off via `sendEvents`.
- */
+// Never throws: analytics must not break checkout.
 export const sendOptInEvent = async (
   optedIn: boolean,
   quote?: IQuotesResponse
