@@ -15,9 +15,14 @@ export interface IQuotesResponseCustomer {
   last_name: string;
 }
 
+export interface II18NText {
+  key: string;
+  value: string;
+}
+
 export interface II18N {
   lang: string;
-  texts: Map<string, string>[];
+  texts: II18NText[];
 }
 
 /**
@@ -54,7 +59,7 @@ export interface IQuotesResponseLineItem {
   condition?: string;
   currency?: string;
   extra_info?: IQuotesResponseLineItemExtraInfo;
-  final_price?: string;
+  final_price?: number | string;
   image_url?: string;
   is_final_sale?: boolean;
   line_item_id?: string;
