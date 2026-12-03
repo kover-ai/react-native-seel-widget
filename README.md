@@ -44,7 +44,7 @@ cd ios && pod install
 
 ### Additional Dependencies
 
-This library requires `@react-native-async-storage/async-storage` for storing user preferences. It should be installed automatically, but if you encounter issues:
+This library requires `@react-native-async-storage/async-storage` for storing user preferences. It is a peer dependency (v2 or v3), so install it in your app:
 
 ```bash
 npm install @react-native-async-storage/async-storage
@@ -217,6 +217,7 @@ The main widget component for displaying the Worry-Free Purchase option.
 | `request` | `IQuotesRequest` | No | - | Request data for auto-fetch mode |
 | `autoFetch` | `boolean` | No | `false` | Enable auto-fetch when `request` prop changes |
 | `debounceMs` | `number` | No | `300` | Debounce delay in milliseconds for auto-fetch |
+| `sendEvents` | `boolean` | No | `true` | Send `ra_checked` / `ra_unchecked` events to Seel when the shopper toggles the widget. Set `false` to send none |
 
 #### Ref Methods
 

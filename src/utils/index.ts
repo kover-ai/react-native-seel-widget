@@ -1,3 +1,4 @@
+export * from './event_util';
 export * from './format_util';
 export * from './http_util';
 export * from './logger';

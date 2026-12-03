@@ -31,6 +31,7 @@ import {
   moneyFormat,
   readOptedIn,
   readOptOutExpiredTime,
+  sendOptInEvent,
   writeOptedIn,
 } from '../utils';
 
@@ -62,6 +63,8 @@ interface SeelWFPWidgetProps {
   autoFetch?: boolean;
   /** Debounce delay in milliseconds for auto-fetch (default: 300) */
   debounceMs?: number;
+  /** Send ra_checked/ra_unchecked events to Seel when the shopper toggles (default: true) */
+  sendEvents?: boolean;
 }
 
 const SeelWFPWidget = (
@@ -74,6 +77,7 @@ const SeelWFPWidget = (
     request,
     autoFetch = false,
     debounceMs = 300,
+    sendEvents = true,
   }: SeelWFPWidgetProps,
   ref: React.ForwardedRef<SeelWFPWidgetRef>
 ) => {
@@ -271,12 +275,15 @@ const SeelWFPWidget = (
         await writeOptedIn(value);
         setOptedIn(value);
         onChangeValue({ optedIn: value, quotesResponse });
+        if (sendEvents) {
+          sendOptInEvent(value, quotesResponse);
+        }
       } else {
         setOptedIn(false);
         onChangeValue({ optedIn: false, quotesResponse });
       }
     },
-    [status, quotesResponse, onChangeValue]
+    [status, quotesResponse, onChangeValue, sendEvents]
   );
 
   const handleCloseModal = useCallback(() => {
