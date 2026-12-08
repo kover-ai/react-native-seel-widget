@@ -114,6 +114,15 @@ export class SeelWidgetSDK {
   }
 
   /**
+   * Events go to a separate log host, matching the native iOS and Android SDKs.
+   */
+  public get logBaseURL(): string {
+    return this._environment === SeelEnvironment.Production
+      ? 'https://log.seel.com'
+      : 'https://log-test.seel.com';
+  }
+
+  /**
    * Check if configured
    */
   public get isConfigured(): boolean {

@@ -39,7 +39,7 @@ export interface IEventInfo {
 }
 
 export interface IEvents {
-  client_ip: string;
+  client_ip?: string;
   customer_id: string;
   device_id?: string;
   event_id?: string;
