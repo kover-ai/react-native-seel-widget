@@ -52,6 +52,6 @@ export const createEvent = (body: IEvents) => {
     return Promise.reject(new Error('SDK not configured'));
   }
 
-  const url = SeelWidgetSDK.shared.baseURL + '/v1/ecommerce/events';
+  const url = SeelWidgetSDK.shared.logBaseURL + '/v1/ecommerce/events';
   return post<IQuotesResponse>(url, body, {});
 };

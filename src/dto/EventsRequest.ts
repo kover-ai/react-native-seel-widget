@@ -22,7 +22,7 @@ export class EventsRequest {
   /**
    * Browser IP address
    */
-  clientIP: string;
+  clientIP?: string;
   /**
    * Customer Id
    */

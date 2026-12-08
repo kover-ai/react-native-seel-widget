@@ -38,9 +38,13 @@ const eventCalls = () =>
 
 beforeEach(() => {
   fetchMock.mockReset();
-  fetchMock.mockImplementation(async (url: string) => ({
+  // The real API echoes is_default_on, and the widget refetches after each toggle.
+  fetchMock.mockImplementation(async (url: string, init: { body: string }) => ({
     ok: true,
-    json: async () => (String(url).endsWith('/quotes') ? quoteResponse() : {}),
+    json: async () =>
+      String(url).endsWith('/quotes')
+        ? quoteResponse({ is_default_on: JSON.parse(init.body).is_default_on })
+        : {},
   }));
   (global as any).fetch = fetchMock;
   SeelWidgetSDK.shared.configure({ apiKey: 'test-key' });
@@ -70,6 +74,20 @@ describe('SeelWFPWidget', () => {
       ([, init]) => JSON.parse(init.body).event_type
     );
     expect(types).toEqual(['ra_checked', 'ra_unchecked']);
+  });
+
+  it('does not re-send when the shopper re-confirms the current choice', async () => {
+    const tree = await mount();
+    const title = () => tree.root.findByType(SeelWFPTitleView);
+
+    await act(async () => {
+      await title().props.onChangeOptedInValue(true);
+    });
+    await act(async () => {
+      await title().props.onChangeOptedInValue(true);
+    });
+
+    expect(eventCalls()).toHaveLength(1);
   });
 
   it('sends no events when sendEvents is false', async () => {

@@ -1,4 +1,4 @@
-import { SeelWidgetSDK } from '../core/SeelWidgetSDK';
+import { SeelEnvironment, SeelWidgetSDK } from '../core/SeelWidgetSDK';
 import { sendOptInEvent } from '../utils';
 import { quoteResponse } from '../__fixtures__/quote';
 
@@ -23,7 +23,7 @@ describe('sendOptInEvent', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(
-      'https://api.seel.com/v1/ecommerce/events'
+      'https://log.seel.com/v1/ecommerce/events'
     );
     expect(lastBody()).toMatchObject({
       event_type: 'ra_checked',
@@ -33,6 +33,29 @@ describe('sendOptInEvent', () => {
       event_source: 'ios',
     });
     expect(Number(lastBody().event_ts)).toBeGreaterThan(0);
+  });
+
+  it('sends a fresh event_id per event and omits client_ip', async () => {
+    await sendOptInEvent(true, quoteResponse());
+    await sendOptInEvent(true, quoteResponse());
+
+    const [a, b] = fetchMock.mock.calls.map(([, init]) =>
+      JSON.parse(init.body)
+    );
+    expect(a.event_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(a.event_id).not.toBe(b.event_id);
+    expect(a).not.toHaveProperty('client_ip');
+  });
+
+  it('uses the test log host in the development environment', async () => {
+    SeelWidgetSDK.shared.configure({
+      apiKey: 'test-key',
+      environment: SeelEnvironment.Development,
+    });
+    await sendOptInEvent(true, quoteResponse());
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://log-test.seel.com/v1/ecommerce/events'
+    );
   });
 
   it('posts ra_unchecked when the shopper opts out', async () => {

@@ -272,10 +272,11 @@ const SeelWFPWidget = (
       logger.debug('SeelWFPWidget onChangeOptedInValue');
       setModalVisible(false);
       if (status === ResponseStatusEnum.Accepted) {
+        const changed = value !== optedIn;
         await writeOptedIn(value);
         setOptedIn(value);
         onChangeValue({ optedIn: value, quotesResponse });
-        if (sendEvents) {
+        if (sendEvents && changed) {
           sendOptInEvent(value, quotesResponse);
         }
       } else {
@@ -283,7 +284,7 @@ const SeelWFPWidget = (
         onChangeValue({ optedIn: false, quotesResponse });
       }
     },
-    [status, quotesResponse, onChangeValue, sendEvents]
+    [status, quotesResponse, onChangeValue, sendEvents, optedIn]
   );
 
   const handleCloseModal = useCallback(() => {

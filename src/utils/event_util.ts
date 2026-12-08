@@ -4,6 +4,7 @@ import type { IQuotesResponse } from '../dto/IQuotesResponse';
 import { SeelWidgetSDK } from '../core/SeelWidgetSDK';
 import { createEvent } from './http_util';
 import { logger } from './logger';
+import { randomUUID } from './uuid';
 
 // Never throws: analytics must not break checkout.
 export const sendOptInEvent = async (
@@ -14,9 +15,9 @@ export const sendOptInEvent = async (
     return;
   }
   const event: IEvents = {
-    client_ip: '',
     customer_id: quote.customer?.customer_id ?? '',
     device_id: quote.device_id || undefined,
+    event_id: randomUUID(),
     event_source: Platform.OS,
     event_ts: String(Date.now()),
     event_type: optedIn ? EventTypeEnum.ra_checked : EventTypeEnum.ra_unchecked,
