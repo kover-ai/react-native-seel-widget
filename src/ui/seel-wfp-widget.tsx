@@ -85,6 +85,8 @@ const SeelWFPWidget = (
   const [termsUrl, setTermsUrl] = useState('');
   const [privacyPolicyUrl, setPrivacyPolicyUrl] = useState('');
   const [optedIn, setOptedIn] = useState(defaultOptedIn);
+  // Updated synchronously so a second tap during the pending storage write sees the new choice.
+  const optedInRef = useRef(defaultOptedIn);
   const [visible, setVisible] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [widgetTitle, setWidgetTitle] = useState('');
@@ -136,9 +138,10 @@ const SeelWFPWidget = (
       let _status = response.status ?? '';
       setStatus(_status);
 
-      setOptedIn(
-        _status === ResponseStatusEnum.Accepted && response.is_default_on
-      );
+      const defaultOn =
+        _status === ResponseStatusEnum.Accepted && response.is_default_on;
+      optedInRef.current = defaultOn;
+      setOptedIn(defaultOn);
 
       if (response.status === ResponseStatusEnum.Accepted) {
         const extraInfo = response.extra_info ?? {};
@@ -272,19 +275,28 @@ const SeelWFPWidget = (
       logger.debug('SeelWFPWidget onChangeOptedInValue');
       setModalVisible(false);
       if (status === ResponseStatusEnum.Accepted) {
-        const changed = value !== optedIn;
-        await writeOptedIn(value);
+        const previous = optedInRef.current;
+        const changed = value !== previous;
+        optedInRef.current = value;
+        try {
+          await writeOptedIn(value);
+        } catch (error) {
+          // A retry of the same choice must still count as a transition.
+          optedInRef.current = previous;
+          throw error;
+        }
         setOptedIn(value);
         onChangeValue({ optedIn: value, quotesResponse });
         if (sendEvents && changed) {
           sendOptInEvent(value, quotesResponse);
         }
       } else {
+        optedInRef.current = false;
         setOptedIn(false);
         onChangeValue({ optedIn: false, quotesResponse });
       }
     },
-    [status, quotesResponse, onChangeValue, sendEvents, optedIn]
+    [status, quotesResponse, onChangeValue, sendEvents]
   );
 
   const handleCloseModal = useCallback(() => {

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { SeelWidgetSDK } from '../core/SeelWidgetSDK';
 import SeelWFPWidget from '../ui/seel-wfp-widget';
@@ -36,7 +37,8 @@ const mount = async (props: Record<string, unknown> = {}) => {
 const eventCalls = () =>
   fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/events'));
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   fetchMock.mockReset();
   // The real API echoes is_default_on, and the widget refetches after each toggle.
   fetchMock.mockImplementation(async (url: string, init: { body: string }) => ({
@@ -85,6 +87,36 @@ describe('SeelWFPWidget', () => {
     });
     await act(async () => {
       await title().props.onChangeOptedInValue(true);
+    });
+
+    expect(eventCalls()).toHaveLength(1);
+  });
+
+  it('sends one event when the shopper double-taps before the write resolves', async () => {
+    const tree = await mount();
+    const onChange =
+      tree.root.findByType(SeelWFPTitleView).props.onChangeOptedInValue;
+
+    await act(async () => {
+      await Promise.all([onChange(true), onChange(true)]);
+    });
+
+    expect(eventCalls()).toHaveLength(1);
+  });
+
+  it('still sends the event when the shopper retries after a failed write', async () => {
+    const tree = await mount();
+    const onChange = () =>
+      tree.root.findByType(SeelWFPTitleView).props.onChangeOptedInValue;
+    jest
+      .spyOn(AsyncStorage, 'setItem')
+      .mockRejectedValueOnce(new Error('disk full'));
+
+    await act(async () => {
+      await onChange()(true).catch(() => {});
+    });
+    await act(async () => {
+      await onChange()(true);
     });
 
     expect(eventCalls()).toHaveLength(1);

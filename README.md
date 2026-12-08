@@ -47,9 +47,9 @@ cd ios && pod install
 This library requires `@react-native-async-storage/async-storage` for storing user preferences. It is a peer dependency (v2.x; v3 is not yet tested), so install it in your app:
 
 ```bash
-npm install @react-native-async-storage/async-storage
+npm install @react-native-async-storage/async-storage@^2
 # or
-yarn add @react-native-async-storage/async-storage
+yarn add @react-native-async-storage/async-storage@^2
 ```
 
 ## Requirements

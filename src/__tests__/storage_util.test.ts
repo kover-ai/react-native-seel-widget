@@ -18,6 +18,7 @@ describe('opt-in persistence', () => {
 
   it('round-trips an opt-out and stamps the expiry window', async () => {
     const before = Date.now();
+    await writeOptedIn(true);
     await writeOptedIn(false);
 
     expect(await readOptedIn()).toBe(false);
