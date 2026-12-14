@@ -121,7 +121,7 @@ describe('provider mode createQuote', () => {
       provider: providerWith(async () => ({ status: 500, body: 'boom' })),
     });
     await expect(createQuote(quoteRequest)).rejects.toThrow(
-      'POST request failed: HTTP error! status: 500 - boom'
+      new Error('POST request failed: HTTP error! status: 500 - boom')
     );
   });
 
@@ -142,7 +142,9 @@ describe('provider mode createQuote', () => {
       })),
     });
     await expect(createQuote(quoteRequest)).rejects.toThrow(
-      'POST request failed: HTTP error! status: 400 - {"error":"merchant not found"}'
+      new Error(
+        'POST request failed: HTTP error! status: 400 - {"error":"merchant not found"}'
+      )
     );
   });
 
@@ -160,7 +162,7 @@ describe('provider mode createQuote', () => {
       }),
     });
     await expect(createQuote(quoteRequest)).rejects.toThrow(
-      'POST request failed: offline'
+      new Error('POST request failed: offline')
     );
   });
 
@@ -173,7 +175,7 @@ describe('provider mode createQuote', () => {
       },
     });
     await expect(createQuote(quoteRequest)).rejects.toThrow(
-      'POST request failed: sync boom'
+      new Error('POST request failed: sync boom')
     );
   });
 });

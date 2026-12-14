@@ -110,13 +110,13 @@ class Request {
       const timeout = options?.timeout || this.defaultTimeout;
       const timeoutHandle = this.createTimeout(timeout);
 
-      // Send request
-      const fetchPromise = fetch(fullUrl, requestOptions);
-
-      // Use Promise.race to handle timeout
       let response: Response;
+      // fetch is called inside the try so a synchronous throw still clears the timer.
       try {
-        response = await Promise.race([fetchPromise, timeoutHandle.promise]);
+        response = await Promise.race([
+          fetch(fullUrl, requestOptions),
+          timeoutHandle.promise,
+        ]);
       } finally {
         timeoutHandle.clear();
       }
@@ -185,13 +185,13 @@ class Request {
       const timeout = options?.timeout || this.defaultTimeout;
       const timeoutHandle = this.createTimeout(timeout);
 
-      // Send request
-      const fetchPromise = fetch(url, requestOptions);
-
-      // Use Promise.race to handle timeout
       let response: Response;
+      // fetch is called inside the try so a synchronous throw still clears the timer.
       try {
-        response = await Promise.race([fetchPromise, timeoutHandle.promise]);
+        response = await Promise.race([
+          fetch(url, requestOptions),
+          timeoutHandle.promise,
+        ]);
       } finally {
         timeoutHandle.clear();
       }
