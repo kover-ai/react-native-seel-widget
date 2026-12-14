@@ -217,6 +217,12 @@ Your endpoint receives `{ operation, path, body, apiVersion }` and must:
 5. Return Seel's HTTP status and body unchanged.
 6. Do not retry and do not reshape the response; the SDK treats the status and body exactly as it would from Seel directly.
 
+Every backend step that calls Seel (quote, event, or any future operation) must forward only the allowed paths above, never a path taken from the request unchecked.
+
+In provider mode `environment` does not pick the Seel host: your backend does. Point test builds at a backend that uses the test hosts.
+
+`requestTimeout` (default 5000 ms) covers the whole app to backend to Seel round trip, so size it for your backend's own upstream timeout.
+
 ### `apiKey` is deprecated
 
 `configure({ apiKey })` still works and is kept for existing integrations, but it ships the key in the app. If you pass both `provider` and `apiKey`, the provider is used and the key is ignored.
@@ -231,17 +237,18 @@ The main SDK class for configuration.
 
 ##### `configure(props: SeelWidgetSDKProps)`
 
-Configure the SDK with your API key and settings.
+Configure the SDK with a host provider (recommended) or, for existing integrations, an API key.
 
 **Parameters:**
 
-- `apiKey` (string, required): Your Seel API key
-- `environment` (SeelEnvironment, optional): `SeelEnvironment.Development` or `SeelEnvironment.Production` (default: `Production`)
+- `provider` (SeelHostProvider, recommended): Sends every Seel call through your own backend, so the Seel key never ships in the app. See [Server-side provider](#server-side-provider-recommended)
+- `apiKey` (string, optional, deprecated): Your Seel API key. Key mode ships the key in the app; use `provider` instead. Ignored when `provider` is also passed
+- `environment` (SeelEnvironment, optional): `SeelEnvironment.Development` or `SeelEnvironment.Production` (default: `Production`). In key mode it picks the Seel host; in provider mode it does not (see the backend notes below)
 - `apiVersion` (string, optional): API version (default: `'2.6.0'`)
-- `requestTimeout` (number, optional): Request timeout in milliseconds (default: `5000`)
+- `requestTimeout` (number, optional): Request timeout in milliseconds (default: `5000`). In provider mode it covers the whole app to backend to Seel round trip
 - `optOutExpiredTime` (number, optional): Opt-out expiration time in milliseconds (default: `31536000000` = 365 days)
 
-**Example:**
+**Example (deprecated key mode):**
 
 ```tsx
 SeelWidgetSDK.shared.configure({
@@ -254,7 +261,9 @@ SeelWidgetSDK.shared.configure({
 
 #### Properties
 
-- `SeelWidgetSDK.shared.apiKey`: Get current API key
+- `SeelWidgetSDK.shared.hostProvider`: Get the configured `SeelHostProvider`, or `null` in key mode
+- `SeelWidgetSDK.shared.isConfigured`: `true` when a provider is set or the API key is non-empty
+- `SeelWidgetSDK.shared.apiKey`: Get current API key (empty in provider mode)
 - `SeelWidgetSDK.shared.apiVersion`: Get current API version
 - `SeelWidgetSDK.shared.environment`: Get current environment
 - `SeelWidgetSDK.shared.requestTimeout`: Get current request timeout
