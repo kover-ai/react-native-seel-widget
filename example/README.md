@@ -150,16 +150,18 @@ The example uses React Navigation for screen management. You can navigate betwee
 
 ## Configuration
 
-The SDK is configured in `src/App.tsx` with:
+The SDK is configured in `src/App.tsx`. The `USE_FAKE_PROVIDER` switch picks the mode, and it is `true` by default: the app runs against the fake provider in `src/fakeHostProvider.ts`, which returns canned quotes with no backend and no key.
 
 ```typescript
 SeelWidgetSDK.shared.configure({
-  apiKey: '5ctiodrhqyfkcjqhli4wwnwi6cakrs5r',
+  provider: fakeHostProvider,
   environment: SeelEnvironment.Development,
 });
 ```
 
-> **Note**: Replace the API key with your own Seel API key for production use.
+Set `USE_FAKE_PROVIDER` to `false` to compare against the deprecated key mode (`configure({ apiKey, environment })`), which ships the key in the app.
+
+> **Note**: For a real integration, replace the fake provider with one that calls your own backend (see the main README, "Server-side provider"). Never ship a Seel API key in an app.
 
 ## Troubleshooting
 

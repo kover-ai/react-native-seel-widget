@@ -84,6 +84,28 @@ describe('configure transitions', () => {
     SeelWidgetSDK.shared.configure({});
     expect(SeelWidgetSDK.shared.isConfigured).toBe(false);
   });
+
+  it('does not throw in a bundle without the __DEV__ global', () => {
+    const g = globalThis as any;
+    const saved = g.__DEV__;
+    delete g.__DEV__;
+    try {
+      expect(() =>
+        SeelWidgetSDK.shared.configure({ apiKey: 'k' })
+      ).not.toThrow();
+      expect(() =>
+        SeelWidgetSDK.shared.configure({ provider: providerWith(ok({})) })
+      ).not.toThrow();
+      expect(() =>
+        SeelWidgetSDK.shared.configure({
+          provider: providerWith(ok({})),
+          apiKey: 'k',
+        })
+      ).not.toThrow();
+    } finally {
+      g.__DEV__ = saved;
+    }
+  });
 });
 
 describe('provider mode createQuote', () => {
@@ -122,6 +144,18 @@ describe('provider mode createQuote', () => {
     });
     await expect(createQuote(quoteRequest)).rejects.toThrow(
       new Error('POST request failed: HTTP error! status: 500 - boom')
+    );
+  });
+
+  it.each([
+    ['undefined', undefined, 'status: undefined - boom'],
+    ['NaN', NaN, 'status: NaN - boom'],
+  ])('treats a %s status as a failure', async (_name, status, tail) => {
+    SeelWidgetSDK.shared.configure({
+      provider: providerWith(async () => ({ status, body: 'boom' } as any)),
+    });
+    await expect(createQuote(quoteRequest)).rejects.toThrow(
+      new Error(`POST request failed: HTTP error! ${tail}`)
     );
   });
 

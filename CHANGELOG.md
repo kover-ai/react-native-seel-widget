@@ -4,7 +4,7 @@
 
 ### Added
 
-- Provider mode: `SeelWidgetSDK.shared.configure({ provider })` sends every Seel call through a `SeelHostProvider` you implement, so the Seel API key stays on your server. `SeelHostProvider`, `SeelHostRequest`, `SeelHostResponse` and `SeelHostOperation` are exported. See the README section "Server-side provider (recommended)".
+- Provider mode: `SeelWidgetSDK.shared.configure({ provider })` sends every Seel call through a `SeelHostProvider` you implement, so the Seel API key stays on your server. `SeelHostProvider`, `SeelHostRequest`, `SeelHostResponse` and `SeelHostOperation` are exported. `SeelWidgetSDK.shared.hostProvider` returns the configured provider (or `null` in key mode). See the README section "Server-side provider (recommended)".
 - The example app runs against a fake provider by default (`USE_FAKE_PROVIDER` in `example/src/App.tsx`).
 
 ### Deprecated

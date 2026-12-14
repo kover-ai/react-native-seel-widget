@@ -49,7 +49,12 @@ const sendViaProvider = async <T>(
     const response = await Promise.race([call, timeout]);
 
     const raw = response.body;
-    if (response.status < 200 || response.status >= 300) {
+    // A non-numeric status (e.g. a JS host returning statusCode) would pass both range checks.
+    if (
+      !Number.isFinite(response.status) ||
+      response.status < 200 ||
+      response.status >= 300
+    ) {
       const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
       throw new Error(
         `HTTP error! status: ${response.status}${text ? ` - ${text}` : ''}`
