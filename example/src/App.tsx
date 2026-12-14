@@ -5,12 +5,24 @@ import CartPage from './pages/cart-page';
 import CheckoutPage from './pages/checkout-page';
 import SettlementPage from './pages/settlement-page';
 
+import { fakeHostProvider } from './fakeHostProvider';
+
 import { SeelEnvironment, SeelWidgetSDK } from '../../src';
 
-SeelWidgetSDK.shared.configure({
-  apiKey: '5ctiodrhqyfkcjqhli4wwnwi6cakrs5r',
-  environment: SeelEnvironment.Development,
-});
+// true: canned answers, no backend or key. false: legacy key mode, which ships the key in the app.
+const USE_FAKE_PROVIDER = true;
+
+if (USE_FAKE_PROVIDER) {
+  SeelWidgetSDK.shared.configure({
+    provider: fakeHostProvider,
+    environment: SeelEnvironment.Development,
+  });
+} else {
+  SeelWidgetSDK.shared.configure({
+    apiKey: '5ctiodrhqyfkcjqhli4wwnwi6cakrs5r',
+    environment: SeelEnvironment.Development,
+  });
+}
 
 const RootStack = createNativeStackNavigator({
   screens: {
