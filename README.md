@@ -75,6 +75,8 @@ SeelWidgetSDK.shared.configure({
 });
 ```
 
+> The `apiKey` setup above is deprecated. See [Server-side provider (recommended)](#server-side-provider-recommended) to keep the key off the device.
+
 ### Step 2: Use the Widget Component
 
 The widget supports two usage modes: **Manual Mode** and **Auto Mode**.
@@ -163,6 +165,61 @@ export default function CheckoutPage() {
   );
 }
 ```
+
+## Server-side provider (recommended)
+
+An API key shipped in a mobile app can be extracted by anyone who has the app. In provider mode the SDK never sees the Seel API key: it hands each Seel call to a provider you write, your provider sends it to your own backend, and your backend talks to Seel.
+
+### 1. App: write a provider
+
+```tsx
+import {
+  SeelWidgetSDK,
+  SeelEnvironment,
+  type SeelHostProvider,
+} from 'react-native-seel-widget';
+
+const provider: SeelHostProvider = {
+  async send({ operation, path, body, apiVersion }) {
+    const res = await fetch('https://api.your-app.example/seel', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // Your own session or auth header goes here.
+      },
+      body: JSON.stringify({ operation, path, body, apiVersion }),
+    });
+    // Return Seel's status and body exactly as your backend relayed them.
+    return { status: res.status, body: await res.text() };
+  },
+};
+
+SeelWidgetSDK.shared.configure({
+  provider,
+  environment: SeelEnvironment.Production,
+});
+```
+
+`send` must resolve with `{ status, body }` whenever Seel answered, including 4xx and 5xx. Reject only when your backend or Seel could not be reached.
+
+### 2. Backend: forward to Seel
+
+Your endpoint receives `{ operation, path, body, apiVersion }` and must:
+
+1. Authenticate the caller with your own app auth.
+2. Allow only these paths, matching the operation, and reject everything else (never act as an open proxy): `/v1/ecommerce/quotes`, `/v1/ecommerce/events`, `/v1/ecommerce/user-configs/{user_id}`.
+3. Pick the Seel host for the environment. Quotes and user configs go to `https://api.seel.com` (test: `https://api-test.seel.com`). Events go to `https://log.seel.com` (test: `https://log-test.seel.com`).
+4. POST the `body` unchanged with these headers:
+   - `Content-Type: application/json`
+   - `Accept: application/json`
+   - `X-Seel-API-Key: <your key, read from server secrets>`
+   - `X-Seel-API-Version: <apiVersion from the request>`
+5. Return Seel's HTTP status and body unchanged.
+6. Do not retry and do not reshape the response; the SDK treats the status and body exactly as it would from Seel directly.
+
+### `apiKey` is deprecated
+
+`configure({ apiKey })` still works and is kept for existing integrations, but it ships the key in the app. If you pass both `provider` and `apiKey`, the provider is used and the key is ignored.
 
 ## API Reference
 
