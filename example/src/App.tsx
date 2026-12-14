@@ -9,7 +9,7 @@ import { fakeHostProvider } from './fakeHostProvider';
 
 import { SeelEnvironment, SeelWidgetSDK } from '../../src';
 
-// true: canned answers, no backend or key. false: legacy key mode, which ships the key in the app.
+// Key mode ships the key in the app; kept here for comparison only.
 const USE_FAKE_PROVIDER = true;
 
 if (USE_FAKE_PROVIDER) {
