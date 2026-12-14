@@ -5,7 +5,7 @@ import type {
   SeelHostResponse,
 } from '../../src';
 
-// Echoes ids from the request body so the widget treats the answer as the one it asked for.
+// Echo the request ids so the quote handed to onChangeValue and the opt-in event looks like a real answer.
 const buildQuote = (request: SeelHostRequest): IQuotesResponse => {
   const sent = JSON.parse(request.body) as Partial<IQuotesResponse>;
   return {
@@ -32,7 +32,6 @@ const buildQuote = (request: SeelHostRequest): IQuotesResponse => {
   };
 };
 
-// Answers locally so the example runs with no backend and no API key.
 export const fakeHostProvider: SeelHostProvider = {
   send: async (request): Promise<SeelHostResponse> => {
     if (request.operation === 'quote') {
