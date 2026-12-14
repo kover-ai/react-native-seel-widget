@@ -84,6 +84,28 @@ describe('configure transitions', () => {
     SeelWidgetSDK.shared.configure({});
     expect(SeelWidgetSDK.shared.isConfigured).toBe(false);
   });
+
+  it('does not throw in a bundle without the __DEV__ global', () => {
+    const g = globalThis as any;
+    const saved = g.__DEV__;
+    delete g.__DEV__;
+    try {
+      expect(() =>
+        SeelWidgetSDK.shared.configure({ apiKey: 'k' })
+      ).not.toThrow();
+      expect(() =>
+        SeelWidgetSDK.shared.configure({ provider: providerWith(ok({})) })
+      ).not.toThrow();
+      expect(() =>
+        SeelWidgetSDK.shared.configure({
+          provider: providerWith(ok({})),
+          apiKey: 'k',
+        })
+      ).not.toThrow();
+    } finally {
+      g.__DEV__ = saved;
+    }
+  });
 });
 
 describe('provider mode createQuote', () => {

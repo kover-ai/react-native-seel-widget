@@ -64,7 +64,12 @@ export class SeelWidgetSDK {
    */
   public configure(props: SeelWidgetSDKProps): void {
     this._provider = props.provider ?? null;
-    if (__DEV__ && props.provider && props.apiKey) {
+    if (
+      props.provider &&
+      props.apiKey &&
+      typeof __DEV__ !== 'undefined' &&
+      __DEV__
+    ) {
       logger.warn(
         'SeelWidgetSDK.configure received both provider and apiKey; using the provider and ignoring apiKey.'
       );
