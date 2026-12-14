@@ -5,7 +5,7 @@ import type {
   SeelHostResponse,
 } from '../../src';
 
-// Echo the request ids so the quote handed to onChangeValue and the opt-in event looks like a real answer.
+// Echo the request ids and is_default_on: the widget overwrites its opted-in state with the response value.
 const buildQuote = (request: SeelHostRequest): IQuotesResponse => {
   const sent = JSON.parse(request.body) as Partial<IQuotesResponse>;
   return {
@@ -19,7 +19,7 @@ const buildQuote = (request: SeelHostRequest): IQuotesResponse => {
     type: sent.type ?? 'checkout',
     device_category: sent.device_category ?? 'mobile',
     device_platform: sent.device_platform ?? 'ios',
-    is_default_on: false,
+    is_default_on: sent.is_default_on ?? false,
     currency: 'USD',
     price: 4.99,
     extra_info: {
