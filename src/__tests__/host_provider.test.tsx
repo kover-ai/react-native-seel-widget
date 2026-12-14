@@ -147,6 +147,18 @@ describe('provider mode createQuote', () => {
     );
   });
 
+  it.each([
+    ['undefined', undefined, 'status: undefined - boom'],
+    ['NaN', NaN, 'status: NaN - boom'],
+  ])('treats a %s status as a failure', async (_name, status, tail) => {
+    SeelWidgetSDK.shared.configure({
+      provider: providerWith(async () => ({ status, body: 'boom' } as any)),
+    });
+    await expect(createQuote(quoteRequest)).rejects.toThrow(
+      new Error(`POST request failed: HTTP error! ${tail}`)
+    );
+  });
+
   it('omits the body suffix when the error body is empty', async () => {
     SeelWidgetSDK.shared.configure({
       provider: providerWith(async () => ({ status: 404, body: '' })),
