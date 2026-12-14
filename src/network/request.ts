@@ -16,6 +16,9 @@ export interface GetRequestParams {
   [key: string]: any;
 }
 
+const maskKey = (key: string | undefined): string =>
+  key ? '***' + key.slice(-4) : '';
+
 class Request {
   defaultHeaders(): RequestHeaders {
     return {
@@ -26,13 +29,18 @@ class Request {
     };
   }
 
-  private defaultTimeout: number = SeelWidgetSDK.shared.requestTimeout;
+  private defaultTimeoutOverride?: number;
+
+  // Read at call time: a field initialiser froze the value at import, before configure().
+  private get defaultTimeout(): number {
+    return this.defaultTimeoutOverride ?? SeelWidgetSDK.shared.requestTimeout;
+  }
 
   /**
    * Set default timeout
    */
   setDefaultTimeout(timeout: number): void {
-    this.defaultTimeout = timeout;
+    this.defaultTimeoutOverride = timeout;
   }
 
   /**
@@ -53,12 +61,17 @@ class Request {
   /**
    * Handle request timeout
    */
-  private createTimeoutPromise(timeout: number): Promise<never> {
-    return new Promise((_, reject) => {
-      setTimeout(() => {
+  private createTimeout(timeout: number): {
+    promise: Promise<never>;
+    clear: () => void;
+  } {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const promise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
         reject(new Error(`Request timeout after ${timeout}ms`));
       }, timeout);
     });
+    return { promise, clear: () => clearTimeout(timer) };
   }
 
   /**
@@ -95,13 +108,18 @@ class Request {
 
       // Handle timeout
       const timeout = options?.timeout || this.defaultTimeout;
-      const timeoutPromise = this.createTimeoutPromise(timeout);
+      const timeoutHandle = this.createTimeout(timeout);
 
-      // Send request
-      const fetchPromise = fetch(fullUrl, requestOptions);
-
-      // Use Promise.race to handle timeout
-      const response = await Promise.race([fetchPromise, timeoutPromise]);
+      let response: Response;
+      // fetch is called inside the try so a synchronous throw still clears the timer.
+      try {
+        response = await Promise.race([
+          fetch(fullUrl, requestOptions),
+          timeoutHandle.promise,
+        ]);
+      } finally {
+        timeoutHandle.clear();
+      }
 
       // Check response status
       if (!response.ok) {
@@ -139,7 +157,10 @@ class Request {
         ...options?.headers,
       };
 
-      logger.info('headers:', headers);
+      logger.info('headers:', {
+        ...headers,
+        'X-Seel-API-Key': maskKey(headers['X-Seel-API-Key']),
+      });
 
       // Build request body
       let body: string | undefined;
@@ -162,13 +183,18 @@ class Request {
 
       // Handle timeout
       const timeout = options?.timeout || this.defaultTimeout;
-      const timeoutPromise = this.createTimeoutPromise(timeout);
+      const timeoutHandle = this.createTimeout(timeout);
 
-      // Send request
-      const fetchPromise = fetch(url, requestOptions);
-
-      // Use Promise.race to handle timeout
-      const response = await Promise.race([fetchPromise, timeoutPromise]);
+      let response: Response;
+      // fetch is called inside the try so a synchronous throw still clears the timer.
+      try {
+        response = await Promise.race([
+          fetch(url, requestOptions),
+          timeoutHandle.promise,
+        ]);
+      } finally {
+        timeoutHandle.clear();
+      }
 
       // Check response status
       if (!response.ok) {

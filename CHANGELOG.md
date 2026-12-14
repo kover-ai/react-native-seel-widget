@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Provider mode: `SeelWidgetSDK.shared.configure({ provider })` sends every Seel call through a `SeelHostProvider` you implement, so the Seel API key stays on your server. `SeelHostProvider`, `SeelHostRequest`, `SeelHostResponse` and `SeelHostOperation` are exported. `SeelWidgetSDK.shared.hostProvider` returns the configured provider (or `null` in key mode). See the README section "Server-side provider (recommended)".
+- The example app runs against a fake provider by default (`USE_FAKE_PROVIDER` in `example/src/App.tsx`).
+
+### Deprecated
+
+- `apiKey` in `configure`. It still works for existing integrations.
+
+### Fixed
+
+- In key mode, `configure({ requestTimeout })` is now honoured (it was frozen at 5000 ms when the module loaded).
+- The API key is masked to its last 4 characters in the request headers log.
+
 ## 0.3.0
 
 ### Breaking
