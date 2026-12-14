@@ -1,3 +1,6 @@
+import type { SeelHostProvider } from './SeelHostProvider';
+import { logger } from '../utils/logger';
+
 /**
  * Environment Enum
  */
@@ -12,7 +15,12 @@ const defaultRequestTimeout: number = 5000;
 const defaultOptOutExpiredTime: number = 31536000000; // 31536000000 = 365 * 24 * 60 * 60 * 1000;
 
 interface SeelWidgetSDKProps {
-  apiKey: string;
+  /**
+   * @deprecated The API key belongs on your server. Pass a `provider` that
+   * forwards Seel requests to your backend instead.
+   */
+  apiKey?: string;
+  provider?: SeelHostProvider;
   apiVersion?: string;
   environment?: SeelEnvironment;
   requestTimeout?: number;
@@ -36,6 +44,7 @@ export class SeelWidgetSDK {
 
   // MARK: - Properties
   private _apiKey: string = '';
+  private _provider: SeelHostProvider | null = null;
   private _apiVersion: string = defaultApiVersion;
   private _environment: SeelEnvironment = defaultSeelEnvironment;
   private _requestTimeout: number = defaultRequestTimeout;
@@ -54,7 +63,13 @@ export class SeelWidgetSDK {
    * @param environment Environment (optional, defaults to production)
    */
   public configure(props: SeelWidgetSDKProps): void {
-    this._apiKey = props.apiKey;
+    this._provider = props.provider ?? null;
+    if (__DEV__ && props.provider && props.apiKey) {
+      logger.warn(
+        'SeelWidgetSDK.configure received both provider and apiKey; using the provider and ignoring apiKey.'
+      );
+    }
+    this._apiKey = props.provider ? '' : props.apiKey ?? '';
     this._apiVersion = props.apiVersion ?? defaultApiVersion;
     this._environment = props.environment ?? defaultSeelEnvironment;
     this._requestTimeout = props.requestTimeout ?? defaultRequestTimeout;
@@ -67,6 +82,10 @@ export class SeelWidgetSDK {
    */
   public get apiKey(): string {
     return this._apiKey;
+  }
+
+  public get hostProvider(): SeelHostProvider | null {
+    return this._provider;
   }
 
   /**
@@ -126,6 +145,6 @@ export class SeelWidgetSDK {
    * Check if configured
    */
   public get isConfigured(): boolean {
-    return this._apiKey !== '';
+    return this._provider !== null || this._apiKey !== '';
   }
 }
