@@ -207,7 +207,7 @@ SeelWidgetSDK.shared.configure({
 Your endpoint receives `{ operation, path, body, apiVersion }` and must:
 
 1. Authenticate the caller with your own app auth.
-2. Allow only these paths, matching the operation, and reject everything else (never act as an open proxy): `/v1/ecommerce/quotes`, `/v1/ecommerce/events`, `/v1/ecommerce/user-configs/{user_id}`. The React Native SDK sends only the first two; the user-configs path is for a backend shared with the native SDKs.
+2. Allow only these paths, matching the operation, and reject everything else (never act as an open proxy): `quote` -> `/v1/ecommerce/quotes`, `event` -> `/v1/ecommerce/events`, `user_config` -> `/v1/ecommerce/user-configs/{user_id}`. The React Native SDK sends only the first two; the user-configs path is for a backend shared with the native SDKs, which already percent-encode `{user_id}`: match it as one path segment and forward the path exactly as received, never decoding or re-encoding it.
 3. Pick the Seel host for the environment. Quotes and user configs go to `https://api.seel.com` (test: `https://api-test.seel.com`). Events go to `https://log.seel.com` (test: `https://log-test.seel.com`).
 4. POST the `body` unchanged with these headers:
    - `Content-Type: application/json`
